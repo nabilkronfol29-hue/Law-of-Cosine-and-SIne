@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Triangles &amp; Parabolas Practice</title>
+<style>
+  :root {
+    --bg: #0f1726;
+    --card: #1b2740;
+    --card2: #233153;
+    --accent: #5cc8ff;
+    --accent2: #ffd166;
+    --good: #67d18a;
+    --bad: #ff6b6b;
+    --text: #eef2f9;
+    --muted: #9fb0cc;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+    background: linear-gradient(160deg, #0f1726 0%, #16223c 100%);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  header {
+    padding: 22px 24px 12px;
+    text-align: center;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 1.8rem;
+    letter-spacing: 0.5px;
+  }
+  header p {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+  nav {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 16px 0;
+    flex-wrap: wrap;
+  }
+  nav button {
+    background: var(--card2);
+    color: var(--text);
+    border: 1px solid #314368;
+    padding: 10px 20px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    transition: 0.15s;
+  }
+  nav button.active {
+    background: var(--accent);
+    color: #0b1a2c;
+    font-weight: 600;
+    border-color: var(--accent);
+  }
+  nav button:hover { border-color: var(--accent); }
+
+  main {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 0 16px 60px;
+  }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    margin-bottom: 16px;
+    border: 1px solid #283a5e;
+  }
+  .card h2 {
+    margin-top: 0;
+    font-size: 1.2rem;
+    color: var(--accent);
+  }
+  .card h3 {
+    color: var(--accent2);
+    margin-bottom: 6px;
+  }
+  .formula {
+    background: #0f1c33;
+    border-left: 3px solid var(--accent);
+    padding: 8px 14px;
+    margin: 8px 0;
+    border-radius: 6px;
+    font-family: 'Cambria Math', Georgia, serif;
+    font-size: 1.05rem;
+    overflow-x: auto;
+  }
+  ul { padding-left: 22px; }
+  li { margin-bottom: 6px; }
+
+  /* Practice page */
+  .controls {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+    align-items: center;
+  }
+  select, button.primary, button.secondary {
+    padding: 10px 16px;
+    border-radius: 10px;
+    border: 1px solid #314368;
+    background: var(--card2);
+    color: var(--text);
+    font-size: 0.95rem;
+    cursor: pointer;
+  }
+  button.primary {
+    background: var(--accent);
+    color: #0b1a2c;
+    font-weight: 600;
+    border-color: var(--accent);
+  }
+  button.secondary:hover { border-color: var(--accent); }
+  button.primary:hover { background: #7fd4ff; }
+
+  .topic-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .badge-cosines { background: #3a3360; color: #c9b6ff; }
+  .badge-sines   { background: #1f3d4f; color: #9fe6ff; }
+  .badge-parabola{ background: #3f3320; color: #ffd28a; }
+
+  .prompt {
+    font-size: 1.08rem;
+    line-height: 1.6;
+    margin: 10px 0 16px;
+  }
+  .diagram {
+    display: block;
+    margin: 8px auto 16px;
+    max-width: 100%;
+    background: #0f1c33;
+    border-radius: 10px;
+    border: 1px solid #283a5e;
+  }
+
+  .answer-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .answer-row label {
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin-right: 4px;
+  }
+  .answer-row input {
+    width: 110px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid #314368;
+    background: #0f1c33;
+    color: var(--text);
+    font-size: 1rem;
+  }
+
+  .feedback {
+    padding: 10px 14px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+    font-weight: 600;
+    display: none;
+  }
+  .feedback.correct {
+    display: block;
+    background: rgba(103,209,138,0.15);
+    color: var(--good);
+    border: 1px solid var(--good);
+  }
+  .feedback.incorrect {
+    display: block;
+    background: rgba(255,107,107,0.15);
+    color: var(--bad);
+    border: 1px solid var(--bad);
+  }
+  .explain {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 0.92rem;
+    white-space: pre-line;
+  }
+
+  .score {
+    text-align: right;
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-bottom: 6px;
+  }
+  .score b { color: var(--accent2); }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.8rem;
+    padding-bottom: 30px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Law of Sines, Law of Cosines &amp; Parabolas Practice</h1>
+  <p>Inspired by the Open Up High School Math Geometry "Trigonometry" unit and Algebra "Quadratic Functions" unit</p>
+</header>
+
+<nav>
+  <button id="navInstructions" class="active">Instructions</button>
+  <button id="navPractice">Practice</button>
+</nav>
+
+<main>
+
+  <!-- ================= INSTRUCTIONS PAGE ================= -->
+  <section id="instructionsPage" class="page active">
+
+    <div class="card">
+      <h2>How this game works</h2>
+      <p>Click <b>Practice</b> to get a random problem. Choose a topic (or "Mixed" for a random
+      mix of all three). Every problem shows you <b>all the formulas and rules you need</b> right
+      above the question, so you can practice applying them without memorizing anything first.</p>
+      <p>Type your answer(s) into the box(es), click <b>Check Answer</b>, and you'll get instant
+      feedback plus a worked explanation. Click <b>New Problem</b> for another one — there's an
+      infinite supply!</p>
+      <p>Answers are checked with a small rounding tolerance, so it's fine to round to
+      <b>2 decimal places</b>.</p>
+    </div>
+
+    <div class="card">
+      <span class="topic-badge badge-cosines">Law of Cosines</span>
+      <h3>When do I use it?</h3>
+      <p>Use the Law of Cosines when you know:</p>
+      <ul>
+        <li><b>SAS</b> — two sides and the <b>included</b> angle (the angle between them), and you want the third side, or</li>
+        <li><b>SSS</b> — all three sides, and you want one of the angles.</li>
+      </ul>
+      <h3>The formulas</h3>
+      <div class="formula">a² = b² + c² − 2bc·cos(A)</div>
+      <div class="formula">b² = a² + c² − 2ac·cos(B)</div>
+      <div class="formula">c² = a² + b² − 2ab·cos(C)</div>
+      <p>Each side's letter matches the angle <b>opposite</b> it (side <i>a</i> is opposite angle <i>A</i>, etc.).
+      To solve for a missing <b>side</b>, plug into the formula directly. To solve for a missing
+      <b>angle</b>, solve the formula for the cosine term first, e.g.</p>
+      <div class="formula">cos(A) = (b² + c² − a²) / (2bc),&nbsp;&nbsp; then A = cos⁻¹( ... )</div>
+    </div>
+
+    <div class="card">
+      <span class="topic-badge badge-sines">Law of Sines</span>
+      <h3>When do I use it?</h3>
+      <p>Use the Law of Sines when you know:</p>
+      <ul>
+        <li><b>AAS or ASA</b> — two angles and any side, or</li>
+        <li><b>SSA</b> — two sides and a non-included angle (be careful — this can sometimes have
+        two possible answers, called the "ambiguous case." In this game we keep things
+        single-valued for SSA problems.)</li>
+      </ul>
+      <h3>The formula</h3>
+      <div class="formula">a / sin(A) = b / sin(B) = c / sin(C)</div>
+      <p>Again, each side's letter matches the angle opposite it. Set up a proportion using the
+      two ratios you know information about, then cross-multiply and solve.</p>
+    </div>
+
+    <div class="card">
+      <span class="topic-badge badge-parabola">Parabolas (Quadratic Functions)</span>
+      <h3>Forms of a quadratic</h3>
+      <div class="formula">Standard form: y = ax² + bx + c</div>
+      <div class="formula">Vertex form: y = a(x − h)² + k &nbsp;→ vertex is (h, k)</div>
+      <h3>Axis of symmetry &amp; vertex</h3>
+      <div class="formula">Axis of symmetry: x = −b / (2a)</div>
+      <p>The vertex is the point on the axis of symmetry: plug x = −b/(2a) back into the equation
+      to get the y-coordinate, k.</p>
+      <h3>Finding the roots (x-intercepts / solutions)</h3>
+      <p>Set y = 0 and solve. The most general tool is the quadratic formula:</p>
+      <div class="formula">x = ( −b ± √(b² − 4ac) ) / (2a)</div>
+      <p>The expression <b>b² − 4ac</b> is called the <b>discriminant</b>. If it's a perfect
+      square, the roots are nice/rational and the quadratic can also be factored.</p>
+    </div>
+
+    <div class="card">
+      <h2>Tip</h2>
+      <p>Always sketch the triangle or parabola if it helps — labeling sides, angles, vertex, and
+      axis of symmetry makes it much easier to set up the right equation.</p>
+    </div>
+  </section>
+
+  <!-- ================= PRACTICE PAGE ================= -->
+  <section id="practicePage" class="page">
+
+    <div class="controls">
+      <select id="topicSelect">
+        <option value="mixed">Mixed (all topics)</option>
+        <option value="cosines">Law of Cosines</option>
+        <option value="sines">Law of Sines</option>
+        <option value="parabola">Parabolas</option>
+      </select>
+      <button class="primary" id="newProblemBtn">New Problem</button>
+    </div>
+
+    <div class="score">Score: <b id="scoreCorrect">0</b> / <span id="scoreTotal">0</span></div>
+
+    <div class="card" id="problemCard">
+      <span class="topic-badge" id="topicBadge">Topic</span>
+      <h2 id="problemTitle">Problem</h2>
+
+      <div id="rulesBox"></div>
+
+      <div class="prompt" id="promptText"></div>
+      <svg id="diagramSvg" class="diagram" style="display:none" width="300" height="220" viewBox="0 0 300 220"></svg>
+
+      <div class="answer-row" id="answerRow"></div>
+
+      <div class="answer-row">
+        <button class="primary" id="checkBtn">Check Answer</button>
+        <button class="secondary" id="newProblemBtn2">New Problem</button>
+      </div>
+
+      <div class="feedback" id="feedback"></div>
+    </div>
+
+  </section>
+
+</main>
+
+<footer>Practice tool for the Law of Sines, Law of Cosines, and Parabolas — inspired by Open Up High School Math, Geometry.</footer>
+
+<script>
+/* ---------------------------------------------------------------
+   Navigation
+--------------------------------------------------------------- */
+const navInstructions = document.getElementById('navInstructions');
+const navPractice = document.getElementById('navPractice');
+const instructionsPage = document.getElementById('instructionsPage');
+const practicePage = document.getElementById('practicePage');
+
+navInstructions.addEventListener('click', () => showPage('instructions'));
+navPractice.addEventListener('click', () => showPage('practice'));
+
+function showPage(name) {
+  if (name === 'instructions') {
+    instructionsPage.classList.add('active');
+    practicePage.classList.remove('active');
+    navInstructions.classList.add('active');
+    navPractice.classList.remove('active');
+  } else {
+    practicePage.classList.add('active');
+    instructionsPage.classList.remove('active');
+    navPractice.classList.add('active');
+    navInstructions.classList.remove('active');
+    if (!currentProblem) generateProblem();
+  }
+}
+
+/* ---------------------------------------------------------------
+   Helpers
+--------------------------------------------------------------- */
+const toRad = d => d * Math.PI / 180;
+const toDeg = r => r * 180 / Math.PI;
+function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+function randChoice(arr) { return arr[randInt(0, arr.length - 1)]; }
+function round2(x) { return Math.round(x * 100) / 100; }
+function fmt(x) {
+  // nice display: drop trailing zeros but keep up to 2 decimals
+  return (Math.round(x * 100) / 100).toString();
+}
+
+/* ---------------------------------------------------------------
+   Rules HTML blocks (shown on every relevant question)
+--------------------------------------------------------------- */
+const RULES_COSINES = `
+  <div class="formula">a² = b² + c² − 2bc·cos(A)</div>
+  <div class="formula">b² = a² + c² − 2ac·cos(B)</div>
+  <div class="formula">c² = a² + b² − 2ab·cos(C)</div>
+  <p style="color:var(--muted); font-size:0.9rem; margin-top:6px;">
+  Each side is opposite the angle with the matching letter. Use this law when you know two sides
+  and the included angle (SAS), or all three sides (SSS).
+  To find an angle from three sides, solve: cos(A) = (b² + c² − a²) / (2bc), then A = cos⁻¹(...).
+  </p>`;
+
+const RULES_SINES = `
+  <div class="formula">a / sin(A) = b / sin(B) = c / sin(C)</div>
+  <p style="color:var(--muted); font-size:0.9rem; margin-top:6px;">
+  Each side is opposite the angle with the matching letter. Use this law when you know two angles
+  and a side (AAS/ASA), or two sides and a non-included angle (SSA).
+  </p>`;
+
+const RULES_PARABOLA_VERTEXFORM = `
+  <div class="formula">Vertex form: y = a(x − h)² + k &nbsp;→ vertex = (h, k)</div>
+  <p style="color:var(--muted); font-size:0.9rem; margin-top:6px;">
+  In vertex form, the vertex can be read directly from h and k. Watch the sign inside the
+  parentheses: y = a(x − h)² + k has vertex (h, k), so a "+3" inside means h = −3.
+  </p>`;
+
+const RULES_PARABOLA_STANDARD = `
+  <div class="formula">Standard form: y = ax² + bx + c</div>
+  <div class="formula">Axis of symmetry: x = −b / (2a)</div>
+  <p style="color:var(--muted); font-size:0.9rem; margin-top:6px;">
+  The vertex lies on the axis of symmetry. Find x = −b/(2a), then substitute that x back into
+  y = ax² + bx + c to find the y-coordinate of the vertex.
+  </p>`;
+
+const RULES_PARABOLA_ROOTS = `
+  <div class="formula">Standard form: y = ax² + bx + c</div>
+  <div class="formula">Quadratic formula: x = ( −b ± √(b² − 4ac) ) / (2a)</div>
+  <p style="color:var(--muted); font-size:0.9rem; margin-top:6px;">
+  To find the x-intercepts (roots/solutions), set y = 0 and solve for x using the quadratic
+  formula. b² − 4ac is the discriminant: if it's positive, there are two real roots.
+  </p>`;
+
+/* ---------------------------------------------------------------
+   Diagram builders (SVG)
+--------------------------------------------------------------- */
+const SVG_W = 280, SVG_H = 200;
+
+// Draws a triangle to scale from sides a,b,c and angles A,B,C (degrees).
+// `given` is a Set of keys ('a','b','c','A','B','C') that are KNOWN —
+// those show their value, everything else shows "?".
+function buildTriangleSVG(sides, angles, given) {
+  const Crad = toRad(angles.C);
+  const Cpt = { x: 0, y: 0 };
+  const Bpt = { x: sides.a, y: 0 };
+  const Apt = { x: sides.b * Math.cos(Crad), y: sides.b * Math.sin(Crad) };
+
+  const xs = [Apt.x, Bpt.x, Cpt.x];
+  const ys = [Apt.y, Bpt.y, Cpt.y];
+  const minX = Math.min(...xs), maxX = Math.max(...xs);
+  const minY = Math.min(...ys), maxY = Math.max(...ys);
+  const pad = 46;
+  const s = Math.min((SVG_W - 2 * pad) / ((maxX - minX) || 1), (SVG_H - 2 * pad) / ((maxY - minY) || 1));
+
+  function px(p) { return { x: pad + (p.x - minX) * s, y: SVG_H - pad - (p.y - minY) * s }; }
+  const P = { A: px(Apt), B: px(Bpt), C: px(Cpt) };
+  const centroid = { x: (P.A.x + P.B.x + P.C.x) / 3, y: (P.A.y + P.B.y + P.C.y) / 3 };
+
+  function outward(p, dist) {
+    const dx = p.x - centroid.x, dy = p.y - centroid.y;
+    const len = Math.hypot(dx, dy) || 1;
+    return clamp({ x: p.x + dx / len * dist, y: p.y + dy / len * dist });
+  }
+  function inward(p, dist) {
+    const dx = centroid.x - p.x, dy = centroid.y - p.y;
+    const len = Math.hypot(dx, dy) || 1;
+    return { x: p.x + dx / len * dist, y: p.y + dy / len * dist };
+  }
+  function midpoint(p, q) { return { x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 }; }
+  function clamp(p) {
+    return { x: Math.min(Math.max(p.x, 14), SVG_W - 14), y: Math.min(Math.max(p.y, 14), SVG_H - 8) };
+  }
+
+  const vlabel = { A: outward(P.A, 18), B: outward(P.B, 18), C: outward(P.C, 18) };
+  const alabel = { A: inward(P.A, 26), B: inward(P.B, 26), C: inward(P.C, 26) };
+  const sideMid = { a: midpoint(P.B, P.C), b: midpoint(P.A, P.C), c: midpoint(P.A, P.B) };
+  const slabel = { a: outward(sideMid.a, 16), b: outward(sideMid.b, 16), c: outward(sideMid.c, 16) };
+
+  function val(key, isAngle) {
+    if (!given.has(key)) return '?';
+    return isAngle ? (round2(angles[key]) + '°') : round2(sides[key]);
+  }
+
+  const FONT = `font-family="'Segoe UI', system-ui, sans-serif"`;
+  const vertexStyle = `fill="#eef2f9" font-size="16" font-weight="700" text-anchor="middle" dominant-baseline="middle" ${FONT}`;
+  const angleStyle = `fill="#ffd166" font-size="13" font-weight="600" text-anchor="middle" dominant-baseline="middle" ${FONT}`;
+  const sideStyle = `fill="#9fe6ff" font-size="13" font-weight="600" text-anchor="middle" dominant-baseline="middle" ${FONT}`;
+
+  return `
+    <polygon points="${P.A.x},${P.A.y} ${P.B.x},${P.B.y} ${P.C.x},${P.C.y}"
+      fill="rgba(92,200,255,0.10)" stroke="#5cc8ff" stroke-width="2.5" stroke-linejoin="round"/>
+    <circle cx="${P.A.x}" cy="${P.A.y}" r="2.5" fill="#5cc8ff"/>
+    <circle cx="${P.B.x}" cy="${P.B.y}" r="2.5" fill="#5cc8ff"/>
+    <circle cx="${P.C.x}" cy="${P.C.y}" r="2.5" fill="#5cc8ff"/>
+    <text x="${vlabel.A.x}" y="${vlabel.A.y}" ${vertexStyle}>A</text>
+    <text x="${vlabel.B.x}" y="${vlabel.B.y}" ${vertexStyle}>B</text>
+    <text x="${vlabel.C.x}" y="${vlabel.C.y}" ${vertexStyle}>C</text>
+    <text x="${alabel.A.x}" y="${alabel.A.y}" ${angleStyle}>${val('A', true)}</text>
+    <text x="${alabel.B.x}" y="${alabel.B.y}" ${angleStyle}>${val('B', true)}</text>
+    <text x="${alabel.C.x}" y="${alabel.C.y}" ${angleStyle}>${val('C', true)}</text>
+    <text x="${slabel.a.x}" y="${slabel.a.y}" ${sideStyle}>a = ${val('a', false)}</text>
+    <text x="${slabel.b.x}" y="${slabel.b.y}" ${sideStyle}>b = ${val('b', false)}</text>
+    <text x="${slabel.c.x}" y="${slabel.c.y}" ${sideStyle}>c = ${val('c', false)}</text>
+  `;
+}
+
+/* ---------------------------------------------------------------
+   Problem generators
+   Each returns:
+   { topic, badgeClass, title, rulesHtml, promptHtml, svg (optional),
+     inputs: [{key,label}], answers: {key: number}, tol: {key: tolerance},
+     check: optional custom checker(values) -> {correct, explain},
+     explain: text shown after checking (built per-problem) }
+--------------------------------------------------------------- */
+
+function genCosines() {
+  const type = randChoice(['side', 'angle']);
+
+  if (type === 'side') {
+    // SAS given -> solve the whole triangle (find c, A, and B)
+    const a = randInt(5, 15);
+    const b = randInt(5, 15);
+    const C = randInt(25, 155); // included angle, degrees
+    const c = Math.sqrt(a*a + b*b - 2*a*b*Math.cos(toRad(C)));
+    const cosA = Math.max(-1, Math.min(1, (b*b + c*c - a*a) / (2*b*c)));
+    const A = toDeg(Math.acos(cosA));
+    const B = 180 - C - A;
+
+    return {
+      topic: 'cosines',
+      badgeClass: 'badge-cosines',
+      title: 'Law of Cosines — Solve the Triangle (SAS)',
+      rulesHtml: RULES_COSINES,
+      promptHtml: `In triangle ABC, side <b>a = ${a}</b>, side <b>b = ${b}</b>, and the included
+        angle <b>C = ${C}°</b> (the angle between sides a and b) are known. Solve the triangle:
+        find side <b>c</b> and angles <b>A</b> and <b>B</b>, all rounded to 2 decimal places.`,
+      svg: buildTriangleSVG({ a, b, c }, { A, B, C }, new Set(['a', 'b', 'C'])),
+      inputs: [
+        { key: 'c', label: 'c =' },
+        { key: 'A', label: 'A =', suffix: '°' },
+        { key: 'B', label: 'B =', suffix: '°' }
+      ],
+      answers: { c: c, A: A, B: B },
+      tol: { c: 0.05, A: 0.5, B: 0.5 },
+      explain:
+`Step 1 — side c (Law of Cosines):
+c² = a² + b² − 2ab·cos(C) = ${a}² + ${b}² − 2(${a})(${b})cos(${C}°) = ${round2(a*a + b*b - 2*a*b*Math.cos(toRad(C)))}
+c ≈ ${round2(c)}
+
+Step 2 — angle A (Law of Cosines):
+cos(A) = (b² + c² − a²) / (2bc) ≈ ${round2(cosA)}
+A ≈ ${round2(A)}°
+
+Step 3 — angle B:
+B = 180° − C − A = 180° − ${C}° − ${round2(A)}° ≈ ${round2(B)}°`
+    };
+  } else {
+    // SSS given -> solve the whole triangle (find A, B, and C)
+    let a, b, c;
+    do {
+      a = randInt(5, 15);
+      b = randInt(5, 15);
+      c = randInt(5, 15);
+    } while (!(a + b > c && a + c > b && b + c > a));
+
+    const cosA = Math.max(-1, Math.min(1, (b*b + c*c - a*a) / (2*b*c)));
+    const cosB = Math.max(-1, Math.min(1, (a*a + c*c - b*b) / (2*a*c)));
+    const A = toDeg(Math.acos(cosA));
+    const B = toDeg(Math.acos(cosB));
+    const C = 180 - A - B;
+
+    return {
+      topic: 'cosines',
+      badgeClass: 'badge-cosines',
+      title: 'Law of Cosines — Solve the Triangle (SSS)',
+      rulesHtml: RULES_COSINES,
+      promptHtml: `In triangle ABC, side <b>a = ${a}</b>, side <b>b = ${b}</b>, and side
+        <b>c = ${c}</b> are known. Solve the triangle: find angles <b>A</b>, <b>B</b>, and
+        <b>C</b>, in degrees, rounded to 2 decimal places.`,
+      svg: buildTriangleSVG({ a, b, c }, { A, B, C }, new Set(['a', 'b', 'c'])),
+      inputs: [
+        { key: 'A', label: 'A =', suffix: '°' },
+        { key: 'B', label: 'B =', suffix: '°' },
+        { key: 'C', label: 'C =', suffix: '°' }
+      ],
+      answers: { A: A, B: B, C: C },
+      tol: { A: 0.5, B: 0.5, C: 0.5 },
+      explain:
+`Step 1 — angle A:
+cos(A) = (b² + c² − a²) / (2bc) ≈ ${round2(cosA)}
+A ≈ ${round2(A)}°
+
+Step 2 — angle B:
+cos(B) = (a² + c² − b²) / (2ac) ≈ ${round2(cosB)}
+B ≈ ${round2(B)}°
+
+Step 3 — angle C:
+C = 180° − A − B ≈ ${round2(C)}°`
+    };
+  }
+}
+
+function genSines() {
+  const type = randChoice(['side', 'angle']);
+
+  if (type === 'side') {
+    // AAS given -> solve the whole triangle (find C, b, and c)
+    let A, B;
+    do {
+      A = randInt(20, 110);
+      B = randInt(20, 110);
+    } while (A + B >= 170 || A + B <= 30);
+    const C = 180 - A - B;
+    const a = randInt(5, 20);
+    const b = a * Math.sin(toRad(B)) / Math.sin(toRad(A));
+    const c = a * Math.sin(toRad(C)) / Math.sin(toRad(A));
+
+    return {
+      topic: 'sines',
+      badgeClass: 'badge-sines',
+      title: 'Law of Sines — Solve the Triangle (AAS)',
+      rulesHtml: RULES_SINES,
+      promptHtml: `In triangle ABC, angle <b>A = ${A}°</b>, angle <b>B = ${B}°</b>, and side
+        <b>a = ${a}</b> (the side opposite angle A) are known. Solve the triangle: find angle
+        <b>C</b>, side <b>b</b>, and side <b>c</b>, rounded to 2 decimal places.`,
+      svg: buildTriangleSVG({ a, b, c }, { A, B, C }, new Set(['A', 'B', 'a'])),
+      inputs: [
+        { key: 'C', label: 'C =', suffix: '°' },
+        { key: 'b', label: 'b =' },
+        { key: 'c', label: 'c =' }
+      ],
+      answers: { C: C, b: b, c: c },
+      tol: { C: 0.01, b: 0.05, c: 0.05 },
+      explain:
+`Step 1 — angle C:
+C = 180° − A − B = 180° − ${A}° − ${B}° = ${C}°
+
+Step 2 — side b (Law of Sines):
+a / sin(A) = b / sin(B)
+${a} / sin(${A}°) = b / sin(${B}°)
+b ≈ ${round2(b)}
+
+Step 3 — side c (Law of Sines):
+a / sin(A) = c / sin(C)
+${a} / sin(${A}°) = c / sin(${C}°)
+c ≈ ${round2(c)}`
+    };
+  } else {
+    // SSA given -> solve the whole triangle (find B, C, and c)
+    // kept unambiguous: b < a so B < A and B is guaranteed acute
+    const A = randInt(30, 80);
+    const a = randInt(10, 20);
+    const b = randInt(5, a - 1);
+    let sinB = b * Math.sin(toRad(A)) / a;
+    sinB = Math.max(-1, Math.min(1, sinB));
+    const B = toDeg(Math.asin(sinB));
+    const C = 180 - A - B;
+    const c = a * Math.sin(toRad(C)) / Math.sin(toRad(A));
+
+    return {
+      topic: 'sines',
+      badgeClass: 'badge-sines',
+      title: 'Law of Sines — Solve the Triangle (SSA)',
+      rulesHtml: RULES_SINES + `<p style="color:var(--muted); font-size:0.9rem;">
+        (Here side b &lt; side a, so angle B is guaranteed to be acute — there's only one
+        possible triangle.)</p>`,
+      promptHtml: `In triangle ABC, angle <b>A = ${A}°</b>, side <b>a = ${a}</b> (opposite angle A),
+        and side <b>b = ${b}</b> (opposite angle B) are known. Solve the triangle: find angle
+        <b>B</b>, angle <b>C</b>, and side <b>c</b>, rounded to 2 decimal places.`,
+      svg: buildTriangleSVG({ a, b, c }, { A, B, C }, new Set(['A', 'a', 'b'])),
+      inputs: [
+        { key: 'B', label: 'B =', suffix: '°' },
+        { key: 'C', label: 'C =', suffix: '°' },
+        { key: 'c', label: 'c =' }
+      ],
+      answers: { B: B, C: C, c: c },
+      tol: { B: 0.5, C: 0.5, c: 0.05 },
+      explain:
+`Step 1 — angle B (Law of Sines):
+a / sin(A) = b / sin(B)
+sin(B) = b·sin(A) / a ≈ ${round2(sinB)}
+B = sin⁻¹(${round2(sinB)}) ≈ ${round2(B)}°
+
+Step 2 — angle C:
+C = 180° − A − B ≈ 180° − ${A}° − ${round2(B)}° ≈ ${round2(C)}°
+
+Step 3 — side c (Law of Sines):
+a / sin(A) = c / sin(C)
+c ≈ ${round2(c)}`
+    };
+  }
+}
+
+function genParabola() {
+  const type = randChoice(['vertexFormVertex', 'standardVertex', 'roots']);
+
+  if (type === 'vertexFormVertex') {
+    let a = randChoice([1, 2, 3, -1, -2, -3]);
+    if (a === 0) a = 1;
+    const h = randInt(-6, 6);
+    const k = randInt(-8, 8);
+    const sign1 = h >= 0 ? '−' : '+';
+    const hAbs = Math.abs(h);
+
+    return {
+      topic: 'parabola',
+      badgeClass: 'badge-parabola',
+      title: 'Parabolas — Vertex from Vertex Form',
+      rulesHtml: RULES_PARABOLA_VERTEXFORM,
+      promptHtml: `A parabola is given by <b>y = ${a}(x ${sign1} ${hAbs})² ${k >= 0 ? '+' : '−'} ${Math.abs(k)}</b>.
+        Find the coordinates of the vertex (h, k).`,
+      inputs: [
+        { key: 'h', label: 'h =' },
+        { key: 'k', label: 'k =' }
+      ],
+      answers: { h: h, k: k },
+      tol: { h: 0.01, k: 0.01 },
+      explain:
+`y = a(x − h)² + k has vertex (h, k).
+y = ${a}(x ${sign1} ${hAbs})² ${k >= 0 ? '+' : '−'} ${Math.abs(k)} matches y = ${a}(x − (${h}))² + (${k}).
+Vertex = (${h}, ${k})`
+    };
+  } else if (type === 'standardVertex') {
+    let a = randChoice([1, 2, -1, -2, 3, -3]);
+    const b = randInt(-10, 10);
+    const c = randInt(-10, 10);
+    const h = -b / (2*a);
+    const k = a*h*h + b*h + c;
+
+    return {
+      topic: 'parabola',
+      badgeClass: 'badge-parabola',
+      title: 'Parabolas — Vertex from Standard Form',
+      rulesHtml: RULES_PARABOLA_STANDARD,
+      promptHtml: `A parabola is given by <b>y = ${a}x² ${b >= 0 ? '+' : '−'} ${Math.abs(b)}x ${c >= 0 ? '+' : '−'} ${Math.abs(c)}</b>.
+        Find the vertex (x, y), rounding to 2 decimal places if needed.`,
+      inputs: [
+        { key: 'h', label: 'x =' },
+        { key: 'k', label: 'y =' }
+      ],
+      answers: { h: h, k: k },
+      tol: { h: 0.05, k: 0.05 },
+      explain:
+`Axis of symmetry: x = −b / (2a) = −(${b}) / (2·${a}) = ${round2(h)}
+y = ${a}(${round2(h)})² + (${b})(${round2(h)}) + (${c}) = ${round2(k)}
+Vertex = (${round2(h)}, ${round2(k)})`
+    };
+  } else {
+    // roots, built from nice integer factors so they're "findable" by factoring too
+    let r1 = randInt(-8, 8);
+    let r2 = randInt(-8, 8);
+    if (r1 === r2) r2 = r2 + 1; // avoid double root for variety
+    const a = randChoice([1, 1, 1, 2, -1]);
+    // (x - r1)(x - r2) * a = a x^2 - a(r1+r2)x + a*r1*r2
+    const b = -a * (r1 + r2);
+    const c = a * r1 * r2;
+
+    const lo = Math.min(r1, r2), hi = Math.max(r1, r2);
+
+    return {
+      topic: 'parabola',
+      badgeClass: 'badge-parabola',
+      title: 'Parabolas — Find the Roots (x-intercepts)',
+      rulesHtml: RULES_PARABOLA_ROOTS,
+      promptHtml: `A parabola is given by <b>y = ${a === 1 ? '' : (a === -1 ? '−' : a)}x² ${b >= 0 ? '+' : '−'} ${Math.abs(b)}x ${c >= 0 ? '+' : '−'} ${Math.abs(c)}</b>.
+        Find both x-intercepts (the values of x where y = 0). Enter the smaller value first.`,
+      inputs: [
+        { key: 'r1', label: 'x₁ =' },
+        { key: 'r2', label: 'x₂ =' }
+      ],
+      answers: { r1: lo, r2: hi },
+      tol: { r1: 0.01, r2: 0.01 },
+      explain:
+`x = ( −b ± √(b² − 4ac) ) / (2a)
+b² − 4ac = (${b})² − 4(${a})(${c}) = ${b*b - 4*a*c}
+x = ( ${-b} ± √${b*b - 4*a*c} ) / (${2*a})
+x₁ = ${lo},  x₂ = ${hi}`
+    };
+  }
+}
+
+/* ---------------------------------------------------------------
+   Render / check logic
+--------------------------------------------------------------- */
+let currentProblem = null;
+let score = { correct: 0, total: 0 };
+
+const topicSelect = document.getElementById('topicSelect');
+const topicBadge = document.getElementById('topicBadge');
+const problemTitle = document.getElementById('problemTitle');
+const rulesBox = document.getElementById('rulesBox');
+const promptText = document.getElementById('promptText');
+const answerRow = document.getElementById('answerRow');
+const feedback = document.getElementById('feedback');
+const scoreCorrect = document.getElementById('scoreCorrect');
+const scoreTotal = document.getElementById('scoreTotal');
+
+function generateProblem() {
+  const topic = topicSelect.value;
+  let chosen;
+  if (topic === 'mixed') {
+    chosen = randChoice(['cosines', 'sines', 'parabola']);
+  } else {
+    chosen = topic;
+  }
+
+  if (chosen === 'cosines') currentProblem = genCosines();
+  else if (chosen === 'sines') currentProblem = genSines();
+  else currentProblem = genParabola();
+
+  renderProblem();
+}
+
+function renderProblem() {
+  const p = currentProblem;
+
+  topicBadge.className = 'topic-badge ' + p.badgeClass;
+  topicBadge.textContent =
+    p.topic === 'cosines' ? 'Law of Cosines' :
+    p.topic === 'sines' ? 'Law of Sines' : 'Parabolas';
+
+  problemTitle.textContent = p.title;
+  rulesBox.innerHTML = p.rulesHtml;
+  promptText.innerHTML = p.promptHtml;
+
+  const diagramSvg = document.getElementById('diagramSvg');
+  if (p.svg) {
+    diagramSvg.setAttribute('viewBox', `0 0 ${SVG_W} ${SVG_H}`);
+    diagramSvg.innerHTML = p.svg;
+    diagramSvg.style.display = 'block';
+  } else {
+    diagramSvg.style.display = 'none';
+    diagramSvg.innerHTML = '';
+  }
+
+  answerRow.innerHTML = '';
+  p.inputs.forEach(inp => {
+    const label = document.createElement('label');
+    label.textContent = inp.label;
+    const input = document.createElement('input');
+    input.type = 'number';
+    input.step = 'any';
+    input.id = 'input_' + inp.key;
+    answerRow.appendChild(label);
+    answerRow.appendChild(input);
+    if (inp.suffix) {
+      const suf = document.createElement('span');
+      suf.style.color = 'var(--muted)';
+      suf.textContent = inp.suffix;
+      answerRow.appendChild(suf);
+    }
+  });
+
+  feedback.className = 'feedback';
+  feedback.innerHTML = '';
+}
+
+function checkAnswer() {
+  const p = currentProblem;
+  let allCorrect = true;
+  const userVals = {};
+
+  for (const inp of p.inputs) {
+    const el = document.getElementById('input_' + inp.key);
+    const val = parseFloat(el.value);
+    userVals[inp.key] = val;
+    const expected = p.answers[inp.key];
+    const tol = p.tol[inp.key] !== undefined ? p.tol[inp.key] : 0.01;
+    if (isNaN(val) || Math.abs(val - expected) > tol) {
+      allCorrect = false;
+    }
+  }
+
+  score.total++;
+  if (allCorrect) score.correct++;
+  scoreCorrect.textContent = score.correct;
+  scoreTotal.textContent = score.total;
+
+  feedback.className = 'feedback ' + (allCorrect ? 'correct' : 'incorrect');
+  const header = allCorrect ? '✅ Correct!' : '❌ Not quite — here\'s the worked solution:';
+  feedback.innerHTML = `<div>${header}</div><div class="explain">${p.explain}</div>`;
+}
+
+document.getElementById('checkBtn').addEventListener('click', checkAnswer);
+document.getElementById('newProblemBtn').addEventListener('click', generateProblem);
+document.getElementById('newProblemBtn2').addEventListener('click', generateProblem);
+topicSelect.addEventListener('change', generateProblem);
+
+// initialize
+generateProblem();
+</script>
+
+</body>
+</html>
